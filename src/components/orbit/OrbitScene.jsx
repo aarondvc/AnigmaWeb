@@ -4,6 +4,7 @@ import { Line, OrbitControls, Stars } from "@react-three/drei";
 import { Bloom, EffectComposer, Vignette } from "@react-three/postprocessing";
 import * as THREE from "three";
 import { PlanetBody } from "./PlanetBodies";
+import { Sun } from "./Sun";
 
 /*
  * One orbit per project, from the star outward.
@@ -19,36 +20,6 @@ const ORBITS = [
 ];
 
 const UP = new THREE.Vector3(0, 1, 0);
-
-/* ------------------------------- the star ------------------------------- */
-
-const Star = ({ isDark }) => {
-  const corona = useRef(null);
-  useFrame((state) => {
-    const t = state.clock.elapsedTime;
-    if (corona.current) corona.current.scale.setScalar(1.55 + Math.sin(t * 1.3) * 0.05);
-  });
-  return (
-    <group>
-      {/* colour values above 1 are what the bloom pass picks up */}
-      <mesh>
-        <sphereGeometry args={[1.3, 64, 32]} />
-        <meshBasicMaterial color={[2.4, 1.35, 0.45]} toneMapped={false} />
-      </mesh>
-      <mesh ref={corona}>
-        <sphereGeometry args={[1.3, 48, 24]} />
-        <meshBasicMaterial
-          color="#FF8A1E"
-          transparent
-          opacity={0.12}
-          blending={THREE.AdditiveBlending}
-          depthWrite={false}
-        />
-      </mesh>
-      <pointLight intensity={isDark ? 3.2 : 2.2} decay={0} color="#FFE2B0" />
-    </group>
-  );
-};
 
 /* ------------------------------ orbit paths ----------------------------- */
 
@@ -209,20 +180,44 @@ const CameraRig = ({ mode, selectedId, getPlanet, controls, onLanded, onReturned
     else camera.setViewOffset(size.width, size.height, size.width * offset.current, 0, size.width, size.height);
   });
 
+  // distance left to fly when leaving started, so we can hand back early
+  const leaveFrom = useRef(0);
+  const landFrom = useRef(0);
+  // after an early hand-back, the orbit pivot eases onto the star from here
+  const settling = useRef(null);
+
   useEffect(() => {
     reported.current = false;
     if (mode === "landing" && controls.current) {
+      settling.current = null;
+      landFrom.current = 0; // measured on the first landing frame
       saved.current = {
         pos: camera.position.clone(),
         target: controls.current.target.clone(),
       };
       look.current.copy(controls.current.target);
     }
+    if (mode === "leaving" && saved.current) {
+      leaveFrom.current = camera.position.distanceTo(saved.current.pos);
+    }
   }, [mode, camera, controls]);
 
   useFrame((_, dt) => {
-    if (mode === "orbit" || !saved.current) return;
     const k = reduce ? 1 : 1 - Math.exp(-Math.min(dt, 0.05) * 2.8);
+
+    if (mode === "orbit") {
+      // finish the last few percent of the return by sliding the pivot
+      // (OrbitControls already owns the camera, so it just follows)
+      if (settling.current && controls.current) {
+        controls.current.target.lerp(settling.current, k);
+        if (controls.current.target.distanceTo(settling.current) < 0.01) {
+          controls.current.target.copy(settling.current);
+          settling.current = null;
+        }
+      }
+      return;
+    }
+    if (!saved.current) return;
 
     if (mode === "landing" || mode === "landed") {
       const planet = getPlanet(selectedId);
@@ -241,13 +236,26 @@ const CameraRig = ({ mode, selectedId, getPlanet, controls, onLanded, onReturned
     look.current.lerp(tmp.at, k);
     camera.lookAt(look.current);
 
-    if (!reported.current && camera.position.distanceTo(tmp.pos) < 0.03) {
-      reported.current = true;
-      if (mode === "landing") onLanded();
-      if (mode === "leaving") {
-        controls.current?.target.copy(saved.current.target);
-        onReturned();
+    if (reported.current) return;
+    const left = camera.position.distanceTo(tmp.pos);
+    // Show the title and details while the camera is still settling in; it
+    // keeps easing toward the planet underneath them in "landed" mode.
+    if (mode === "landing") {
+      if (!landFrom.current) landFrom.current = left;
+      if (left < Math.max(0.03, landFrom.current * 0.06)) {
+        reported.current = true;
+        onLanded();
       }
+    }
+    // The exponential ease spends over a second on its last few percent, which
+    // kept the labels and dock hidden. Hand back once it's nearly home instead.
+    if (mode === "leaving" && left < Math.max(0.03, leaveFrom.current * 0.04)) {
+      reported.current = true;
+      if (controls.current) {
+        controls.current.target.copy(look.current);
+        settling.current = saved.current.target.clone();
+      }
+      onReturned();
     }
   });
 
@@ -336,7 +344,7 @@ export const OrbitScene = ({
       <hemisphereLight args={[isDark ? "#6B7CFF" : "#ffffff", isDark ? "#140A2E" : "#7FB4E0", isDark ? 0.35 : 0.6]} />
       {isDark && <Stars radius={90} depth={50} count={4000} factor={3.5} saturation={0} fade speed={reduce ? 0 : 0.6} />}
 
-      <Star isDark={isDark} />
+      <Sun isDark={isDark} reduce={reduce} />
       {projects.map((p, i) => (
         <OrbitPath
           key={p.id}
