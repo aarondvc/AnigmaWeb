@@ -31,35 +31,35 @@ export const featuredProject = {
     {
       id: "collection",
       label: "Collection",
-      screenshot: "collection.png",
+      screenshot: "public/projects/brickology/collection.png",
       heading: "Sets, minifigures and parts in one inventory",
       body: "Track sets, minifigures and parts in one place, with a detail page for every set.",
     },
     {
       id: "valuation",
       label: "Valuation",
-      screenshot: "valuation.png",
+      screenshot: "public/projects/brickology/valuation.png",
       heading: "Collection value from market data",
       body: "Prices land in catalog_prices with snapshots kept in price_history, so the app can show current value and how it moved over time.",
     },
     {
       id: "scanning",
       label: "Scanning",
-      screenshot: "",
+      screenshot: "public/projects/brickology/scanning.png",
       heading: "Identify a part from a photo",
       body: "Brickognize image recognition identifies loose pieces so they can be added without typing part numbers.",
     },
     {
       id: "integrations",
       label: "Integrations",
-      screenshot: "",
+      screenshot: "public/projects/brickology/integrations.png",
       heading: "Three catalog APIs, kept within budget",
       body: "BrickLink, Brickset and Brickognize calls go through daily budgets and rate limits, so syncing never exhausts an API quota.",
     },
     {
       id: "demo",
       label: "Demo mode",
-      screenshot: "demo.png",
+      screenshot: "public/projects/brickology/demo.png",
       heading: "Try it without an account",
       body: "A demo mode loads a sample collection so visitors can explore valuation and set pages without signing up.",
     },
@@ -78,6 +78,7 @@ export const projects = [
     title: "Cherry On Top",
     planet: "cake",
     accent: "#FF6FA3",
+    badge: "University",
     blurb: "A tower defense game in Unity where toppings defend against cherries.",
     description:
       "Cherry On Top was a semester-long team project focused on designing and implementing a tower defense game using Unity with C#. The game features cherries (enemy mobs) that traverse a fixed track, requiring players to strategically place and upgrade toppings (towers) to prevent the cherries from reaching the end. Within a 12+ person team, I was a Topping Developer, responsible for adding a targeting system to the towers for enemy tracking and detection, as well as implementing a buff system to enhance tower attributes and add a strategic layer to gameplay. I also contributed to the design and balancing of various toppings, ensuring each had unique abilities and upgrade paths to provide diverse tactical options for players.",
@@ -91,6 +92,7 @@ export const projects = [
     title: "Android Ride-Share App",
     planet: "route",
     accent: "#8B6CFF",
+    badge: "University",
     blurb: "An Android app for posting and requesting rides, with points and dual confirmation.",
     description:
       "Ride-Share was an Android application enabling users to post and request rides, featuring a point-based reward system and a dual confirmation mechanism for ride verification. Collaborated in a three-person development team, managing data persistence through SQLite and implementing core user stories including trip validation, profile creation, and transaction tracking. Optimized ride listings to display only active trips, improving UI clarity and reducing on-screen clutter by 33%, while ensuring secure and reliable backend communication between passengers and drivers.",
@@ -141,9 +143,9 @@ export const experience = [
       video: "", // e.g. "/experience/goods-unite-us/walkthrough.mp4"
       poster: "", // still frame shown before the video plays
       screenshots: [
-        { src: "", caption: "Trivia mini-game" },
-        { src: "", caption: "Store and Marketplace discovery" },
-        { src: "", caption: "Interactive tutorial" },
+        { src: "public/experience/goods-unite-us/triviagame.jpg", caption: "Trivia mini-game" },
+        { src: "public/experience/goods-unite-us/marketplace.jpg", caption: "Store and Marketplace discovery" },
+        { src: "public/experience/goods-unite-us/tutorial.jpg", caption: "Interactive tutorial" },
       ],
     },
     // Figures from the résumé, shown as a small results row
