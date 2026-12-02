@@ -1,4 +1,5 @@
-import { ImageIcon, Play } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { ImageIcon, Play, X } from "lucide-react";
 
 /**
  * Landed view for a work-experience planet: results from the role, then
@@ -69,7 +70,7 @@ export const ExperienceDetails = ({ item }) => (
 
 /** Portrait phone frame; the app was iOS, so media is shown at phone shape. */
 const Phone = ({ children, caption }) => (
-  <figure className="w-[clamp(9.5rem,40vw,12.5rem)] shrink-0 snap-start">
+  <figure className="w-[clamp(10rem,42vw,14rem)] shrink-0 snap-start">
     <div className="relative aspect-[9/19.5] overflow-hidden rounded-[2rem] border-[5px] border-foreground/15 bg-background shadow-[0_24px_50px_-24px_rgb(0_0_0/0.6)]">
       {children}
     </div>
@@ -98,6 +99,7 @@ const Placeholder = ({ icon: Icon, label, accent }) => (
 
 const MediaRow = ({ media, title, accent }) => {
   const shots = media.screenshots ?? [];
+  const [open, setOpen] = useState(null);
   return (
     <section aria-label={`${title} app walkthrough`} className="mt-12">
       <h3 className="font-display text-lg font-semibold">The app</h3>
@@ -121,18 +123,66 @@ const MediaRow = ({ media, title, accent }) => {
         {shots.map((shot, i) => (
           <Phone key={shot.caption ?? i} caption={shot.caption}>
             {shot.src ? (
-              <img
-                src={shot.src}
-                alt={`${title}: ${shot.caption ?? "screenshot"}`}
-                loading="lazy"
-                className="h-full w-full object-cover object-top"
-              />
+              <button
+                type="button"
+                onClick={() => setOpen(shot)}
+                aria-label={`View ${shot.caption ?? "screenshot"} full size`}
+                className="group block h-full w-full cursor-zoom-in"
+              >
+                <img
+                  src={shot.src}
+                  alt={`${title}: ${shot.caption ?? "screenshot"}`}
+                  loading="lazy"
+                  decoding="async"
+                  className="h-full w-full object-cover object-top transition-transform duration-300 group-hover:scale-[1.03]"
+                />
+              </button>
             ) : (
               <Placeholder icon={ImageIcon} label="Screenshot coming soon" accent={accent} />
             )}
           </Phone>
         ))}
       </div>
+      {open && <Lightbox shot={open} title={title} onClose={() => setOpen(null)} />}
     </section>
+  );
+};
+
+/** Full-size view of one screenshot. The thumbnails are too small to read. */
+const Lightbox = ({ shot, title, onClose }) => {
+  const ref = useRef(null);
+  useEffect(() => {
+    // no close() in cleanup: StrictMode's re-run would fire onClose and shut it.
+    // Unmounting the element removes it from the top layer anyway.
+    if (!ref.current.open) ref.current.showModal();
+  }, []);
+  return (
+    <dialog
+      ref={ref}
+      aria-label={shot.caption ?? "Screenshot"}
+      onClose={onClose}
+      // keep Escape from also flying the camera back to orbit
+      onKeyDown={(e) => e.key === "Escape" && e.stopPropagation()}
+      onClick={(e) => e.target === e.currentTarget && onClose()}
+      className="m-auto max-h-none max-w-none bg-transparent p-0 backdrop:bg-black/75 backdrop:backdrop-blur-sm"
+    >
+      <figure className="flex flex-col items-center gap-3">
+        <img
+          src={shot.src}
+          alt={`${title}: ${shot.caption ?? "screenshot"}`}
+          className="max-h-[86vh] w-auto max-w-[92vw] rounded-[1.75rem] shadow-2xl"
+        />
+        {shot.caption && <figcaption className="text-sm text-white/80">{shot.caption}</figcaption>}
+      </figure>
+      <button
+        type="button"
+        onClick={onClose}
+        aria-label="Close"
+        autoFocus
+        className="fixed right-5 top-5 grid h-11 w-11 place-items-center rounded-full bg-white/15 text-white backdrop-blur hover:bg-white/25"
+      >
+        <X size={20} aria-hidden />
+      </button>
+    </dialog>
   );
 };

@@ -31,35 +31,35 @@ export const featuredProject = {
     {
       id: "collection",
       label: "Collection",
-      screenshot: "public/projects/brickology/collection.png",
+      screenshot: "/projects/brickology/collection.png",
       heading: "Sets, minifigures and parts in one inventory",
       body: "Track sets, minifigures and parts in one place, with a detail page for every set.",
     },
     {
       id: "valuation",
       label: "Valuation",
-      screenshot: "public/projects/brickology/valuation.png",
+      screenshot: "/projects/brickology/valuation.png",
       heading: "Collection value from market data",
       body: "Prices land in catalog_prices with snapshots kept in price_history, so the app can show current value and how it moved over time.",
     },
     {
       id: "scanning",
       label: "Scanning",
-      screenshot: "public/projects/brickology/scanning.png",
+      screenshot: "/projects/brickology/scanning.png",
       heading: "Identify a part from a photo",
       body: "Brickognize image recognition identifies loose pieces so they can be added without typing part numbers.",
     },
     {
       id: "integrations",
       label: "Integrations",
-      screenshot: "public/projects/brickology/integrations.png",
+      screenshot: "/projects/brickology/integrations.png",
       heading: "Three catalog APIs, kept within budget",
       body: "BrickLink, Brickset and Brickognize calls go through daily budgets and rate limits, so syncing never exhausts an API quota.",
     },
     {
       id: "demo",
       label: "Demo mode",
-      screenshot: "public/projects/brickology/demo.png",
+      screenshot: "/projects/brickology/demo.png",
       heading: "Try it without an account",
       body: "A demo mode loads a sample collection so visitors can explore valuation and set pages without signing up.",
     },
@@ -143,9 +143,9 @@ export const experience = [
       video: "", // e.g. "/experience/goods-unite-us/walkthrough.mp4"
       poster: "", // still frame shown before the video plays
       screenshots: [
-        { src: "public/experience/goods-unite-us/triviagame.jpg", caption: "Trivia mini-game" },
-        { src: "public/experience/goods-unite-us/marketplace.jpg", caption: "Store and Marketplace discovery" },
-        { src: "public/experience/goods-unite-us/tutorial.jpg", caption: "Interactive tutorial" },
+        { src: "/experience/goods-unite-us/triviagame.jpg", caption: "Trivia mini-game" },
+        { src: "/experience/goods-unite-us/marketplace.jpg", caption: "Store and Marketplace discovery" },
+        { src: "/experience/goods-unite-us/tutorial.jpg", caption: "Interactive tutorial" },
       ],
     },
     // Figures from the résumé, shown as a small results row
