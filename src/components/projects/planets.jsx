@@ -228,7 +228,50 @@ const WirePlanet = ({ id }) => (
   </>
 );
 
+/* ---- Goods Unite Us: money flowing from corporations to politicians ---- */
+
+const FlowPlanet = ({ id }) => (
+  <>
+    <defs>
+      <Clip id={id} />
+      <linearGradient id={`${id}-ledger`} x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stopColor="#FFFFFF" />
+        <stop offset="1" stopColor="#C9DAFF" />
+      </linearGradient>
+    </defs>
+    <circle cx={C} cy={C} r={PLANET_R} fill={`url(#${id}-ledger)`} />
+    <g clipPath={`url(#${id}-clip)`} stroke="#2563EB" strokeOpacity="0.3" strokeWidth="0.8" fill="none">
+      {[32, 46, 60, 74, 88].map((y) => (
+        <line key={y} x1="0" y1={y} x2="120" y2={y} />
+      ))}
+    </g>
+    <Shading id={id} />
+    {/* corporations (towers) and politicians (domes) */}
+    {[[34, 44, 14], [44, 40, 18], [78, 50, 12]].map(([x, y, h]) => (
+      <g key={`t${x}`}>
+        <rect x={x - 3} y={y - h} width="6" height={h} rx="1" fill="#fff" stroke="#1E40AF" strokeWidth="0.8" />
+        <rect x={x - 3} y={y - h} width="6" height="2" fill="#3B82F6" />
+      </g>
+    ))}
+    <g fill="#fff" stroke="#1E40AF" strokeWidth="0.8">
+      <path d="M58 82 a7 7 0 0 1 14 0 Z" />
+      <rect x="56" y="82" width="18" height="3" rx="1" />
+    </g>
+    {/* money arcs */}
+    <g fill="none" stroke="#3B82F6" strokeWidth="1.6" strokeLinecap="round">
+      <path d="M34 30 Q 50 6 65 74" />
+      <path d="M44 22 Q 70 20 65 74" />
+      <path d="M78 38 Q 86 60 70 74" />
+    </g>
+    <g fill="#93C5FD">
+      <circle cx="52" cy="22" r="2" />
+      <circle cx="80" cy="56" r="2" />
+    </g>
+  </>
+);
+
 const PLANETS = {
+  flow: FlowPlanet,
   brick: BrickPlanet,
   cake: CakePlanet,
   route: RoutePlanet,

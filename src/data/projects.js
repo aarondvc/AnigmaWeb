@@ -31,14 +31,14 @@ export const featuredProject = {
     {
       id: "collection",
       label: "Collection",
-      screenshot: "",
+      screenshot: "collection.png",
       heading: "Sets, minifigures and parts in one inventory",
       body: "Track sets, minifigures and parts in one place, with a detail page for every set.",
     },
     {
       id: "valuation",
       label: "Valuation",
-      screenshot: "",
+      screenshot: "valuation.png",
       heading: "Collection value from market data",
       body: "Prices land in catalog_prices with snapshots kept in price_history, so the app can show current value and how it moved over time.",
     },
@@ -59,7 +59,7 @@ export const featuredProject = {
     {
       id: "demo",
       label: "Demo mode",
-      screenshot: "",
+      screenshot: "demo.png",
       heading: "Try it without an account",
       body: "A demo mode loads a sample collection so visitors can explore valuation and set pages without signing up.",
     },
@@ -84,7 +84,7 @@ export const projects = [
     image: "/projects/CherryOnTopHomePic.png",
     tags: ["Unity", "C#", "Game Dev"],
     demoLink: "",
-    githubUrl: "https://github.com/OwenOneHundred/CherryOnTop",
+    githubUrl: "/private-repo",
   },
   {
     id: 2,
@@ -114,5 +114,80 @@ export const projects = [
   },
 ];
 
-/** Every project, in the order planets appear from the star outward. */
-export const allProjects = [featuredProject, ...projects];
+/**
+ * Work experience. Shown as a planet like the projects, with its own
+ * details panel (role, dates and grouped highlights).
+ */
+export const experience = [
+  {
+    id: "goods-unite-us",
+    type: "experience",
+    title: "Goods Unite Us",
+    role: "Mobile Development Intern",
+    dates: "Oct 2025 – Jun 2026",
+    location: "Buford, GA",
+    planet: "flow",
+    accent: "#3B82F6",
+    badge: "Internship",
+    blurb:
+      "iOS internship on a political money tracker: an app that shows which corporations donate to which politicians, and how corporate funding moves through politics.",
+    tags: ["Swift", "Xcode", "Firebase", "Google OAuth", "Google Analytics", "Figma"],
+    /**
+     * App walkthrough video and screenshots. Put files in
+     * public/experience/goods-unite-us/ and set the paths here; empty slots
+     * show a phone-shaped placeholder.
+     */
+    media: {
+      video: "", // e.g. "/experience/goods-unite-us/walkthrough.mp4"
+      poster: "", // still frame shown before the video plays
+      screenshots: [
+        { src: "", caption: "Trivia mini-game" },
+        { src: "", caption: "Store and Marketplace discovery" },
+        { src: "", caption: "Interactive tutorial" },
+      ],
+    },
+    // Figures from the résumé, shown as a small results row
+    results: [
+      { value: "15%", label: "boost in user retention from the trivia mini-game" },
+      { value: "50+", label: "user interactions tracked in Google Analytics" },
+      { value: "3–4", label: "features delivered per sprint" },
+    ],
+    highlights: [
+      {
+        heading: "Features and UI/UX in Swift",
+        items: [
+          "Engineered an interactive political trivia mini-game: rebalanced question odds from 70/30 to 50/50 and generated questions dynamically from company data, boosting user retention by 15%.",
+          "Built the Store, Marketplace and ETF discovery screens with intermediate navigation flows and dynamic UI components, including an ad-collapsed layout for premium subscribers.",
+          "Created an interactive in-app tutorial with clickable, step-by-step feature summaries.",
+          "Integrated Google OAuth into onboarding, built notification systems to support engagement and retention, and worked on layout components and Figma design tasks.",
+        ],
+      },
+      {
+        heading: "Localization and analytics",
+        items: [
+          "Led full-app internationalization, migrating every string asset to Spanish localization.",
+          "Refactored Google Analytics event-naming conventions to track more than 50 distinct user interactions.",
+        ],
+      },
+      {
+        heading: "APIs and data",
+        items: [
+          "Migrated the Categories, Issues and Politicians APIs.",
+          "Added local client-side caching to cut Firebase database calls and reduce third-party dependency overhead.",
+        ],
+      },
+      {
+        heading: "Working with the team",
+        items: [
+          "Demoed UI/UX prototypes and sized backlog story points in weekly syncs with the CFO and Lead Engineer, delivering 3–4 features per sprint.",
+        ],
+      },
+    ],
+  },
+];
+
+/**
+ * Every planet, in the order they orbit from the star outward. The newest
+ * project sits closest, the internship next.
+ */
+export const allProjects = [featuredProject, ...experience, ...projects];

@@ -6,6 +6,7 @@ import { useTheme } from "@/hooks/useTheme";
 import { Planet } from "../projects/planets";
 import { FeaturedProject } from "../projects/FeaturedProject";
 import { ProjectDetails } from "../projects/ProjectDetails";
+import { ExperienceDetails } from "../projects/ExperienceDetails";
 
 // three.js only downloads when the home page is shown
 const OrbitScene = lazy(() => import("./OrbitScene"));
@@ -134,7 +135,7 @@ export const OrbitHome = () => {
             </h1>
             <p className="mt-4 max-w-xs text-sm text-foreground/75 sm:max-w-sm sm:text-base">
               Software developer from the University of Georgia. Every planet
-              here is something I've built.
+              here is a project I've built or a team I've built with.
             </p>
             <p className="mt-5 hidden items-center gap-4 text-xs text-foreground/60 sm:flex">
               <span className="inline-flex items-center gap-1.5">
@@ -177,6 +178,11 @@ export const OrbitHome = () => {
                       className="h-9 w-9 shrink-0 transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-12"
                     />
                     <span className="text-sm font-medium">{p.title}</span>
+                    {p.badge && (
+                      <span className="rounded-full border border-foreground/15 px-1.5 py-px text-[10px] font-medium text-foreground/70">
+                        {p.badge}
+                      </span>
+                    )}
                     {p.featured && (
                       <span
                         aria-label="newest project"
@@ -216,18 +222,31 @@ export const OrbitHome = () => {
               </div>
 
               {/* first screen: the project name in the sky, the planet below */}
-              <header className="flex min-h-[calc(100svh-11rem)] flex-col text-left">
-                {selected.featured && (
+              <header className="relative isolate flex min-h-[calc(100svh-11rem)] flex-col text-left">
+                {/* keeps the title readable over whatever floats behind it */}
+                <div
+                  aria-hidden
+                  className="absolute -left-24 -top-16 -z-10 h-[22rem] w-[min(60rem,120%)] bg-[radial-gradient(closest-side,hsl(var(--background)/0.7),transparent)]"
+                />
+                {(selected.featured || selected.badge) && (
                   <p className="text-sm font-semibold" style={{ color: selected.accent }}>
-                    Newest project
+                    {selected.featured ? "Newest project" : selected.badge}
                   </p>
                 )}
                 <h2 className="mt-1 text-[clamp(2.75rem,9vw,7rem)] font-extrabold leading-[0.9] tracking-[-0.04em] drop-shadow-[0_4px_30px_rgb(0_0_0/0.5)]">
                   {selected.title}
                 </h2>
-                <p className="mt-4 max-w-xl text-lg text-foreground/85 sm:text-xl">
-                  {selected.tagline ?? selected.blurb}
-                </p>
+                {selected.type === "experience" ? (
+                  <p className="mt-4 flex max-w-xl flex-wrap gap-x-5 gap-y-1 text-lg text-foreground/85 sm:text-xl">
+                    <span className="font-semibold text-foreground">{selected.role}</span>
+                    <span>{selected.dates}</span>
+                    <span>{selected.location}</span>
+                  </p>
+                ) : (
+                  <p className="mt-4 max-w-xl text-lg text-foreground/85 sm:text-xl">
+                    {selected.tagline ?? selected.blurb}
+                  </p>
+                )}
                 <ul className="mt-5 flex flex-wrap gap-2" aria-label="Tech stack">
                   {(selected.stack ?? selected.tags).map((t) => (
                     <li
@@ -245,7 +264,9 @@ export const OrbitHome = () => {
                 </p>
               </header>
 
-              {selected.featured ? (
+              {selected.type === "experience" ? (
+                <ExperienceDetails item={selected} />
+              ) : selected.featured ? (
                 <FeaturedProject project={selected} compact />
               ) : (
                 <ProjectDetails project={selected} compact />

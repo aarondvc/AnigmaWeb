@@ -162,7 +162,45 @@ const wire = () => {
   return toTexture(c);
 };
 
-const painters = { brick, cake, route, wire };
+/**
+ * Clean white world with a fine blue data grid: the "ledger" that the money
+ * flows across. Latitude lines are solid, longitudes dotted.
+ */
+const flow = () => {
+  const [c, g] = makeCanvas();
+  const rand = seeded(31);
+  const grd = g.createLinearGradient(0, 0, 0, H);
+  grd.addColorStop(0, "#FFFFFF");
+  grd.addColorStop(1, "#DCE8FF");
+  g.fillStyle = grd;
+  g.fillRect(0, 0, W, H);
+  g.strokeStyle = "rgba(37, 99, 235, 0.35)";
+  g.lineWidth = 2;
+  for (let y = H / 12; y < H; y += H / 12) {
+    g.beginPath();
+    g.moveTo(0, y);
+    g.lineTo(W, y);
+    g.stroke();
+  }
+  g.fillStyle = "rgba(37, 99, 235, 0.45)";
+  for (let x = 0; x < W; x += W / 24) {
+    for (let y = 0; y < H; y += 10) g.fillRect(x, y, 2, 4);
+  }
+  // soft blue "regions" like a choropleth map
+  for (let i = 0; i < 12; i++) {
+    const x = rand() * W;
+    const y = H * 0.15 + rand() * H * 0.7;
+    const r = 30 + rand() * 70;
+    const rg = g.createRadialGradient(x, y, 0, x, y, r);
+    rg.addColorStop(0, "rgba(59, 130, 246, 0.35)");
+    rg.addColorStop(1, "rgba(59, 130, 246, 0)");
+    g.fillStyle = rg;
+    for (const dx of [-W, 0, W]) g.fillRect(x + dx - r, y - r, r * 2, r * 2);
+  }
+  return toTexture(c);
+};
+
+const painters = { brick, cake, route, wire, flow };
 const cache = new Map();
 
 export const planetTexture = (kind) => {
