@@ -31,14 +31,14 @@ export const featuredProject = {
     {
       id: "collection",
       label: "Collection",
-      screenshot: "",
+      screenshot: "collection.png",
       heading: "Sets, minifigures and parts in one inventory",
       body: "Track sets, minifigures and parts in one place, with a detail page for every set.",
     },
     {
       id: "valuation",
       label: "Valuation",
-      screenshot: "",
+      screenshot: "valuation.png",
       heading: "Collection value from market data",
       body: "Prices land in catalog_prices with snapshots kept in price_history, so the app can show current value and how it moved over time.",
     },
@@ -59,7 +59,7 @@ export const featuredProject = {
     {
       id: "demo",
       label: "Demo mode",
-      screenshot: "",
+      screenshot: "demo.png",
       heading: "Try it without an account",
       body: "A demo mode loads a sample collection so visitors can explore valuation and set pages without signing up.",
     },
@@ -84,7 +84,7 @@ export const projects = [
     image: "/projects/CherryOnTopHomePic.png",
     tags: ["Unity", "C#", "Game Dev"],
     demoLink: "",
-    githubUrl: "https://github.com/OwenOneHundred/CherryOnTop",
+    githubUrl: "/private-repo",
   },
   {
     id: 2,
