@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useEffect } from "react";
+import { PageHeader } from "./ui/PageHeader";
 
 const designs = {
   templates: [
@@ -57,18 +58,13 @@ export const DesignsSection = () => {
   return (
     <section
       id="designs"
-      className="relative py-24 text-center text-foreground"
+      className="relative pb-24 pt-16 sm:pt-24 text-left text-foreground"
     >
-      <div className="max-w-6xl mx-auto px-6">
+      <div className="container max-w-6xl mx-auto px-5">
         {/* Header */}
-        <motion.h2
-          initial={{ opacity: 0, y: -10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6 }}
-          className="text-4xl font-bold mb-12 drop-shadow-[0_0_15px_rgba(120,120,255,0.3)]"
-        >
-          Designs
-        </motion.h2>
+        <PageHeader title="Designs">
+          Graphic design work: reusable templates and pieces made for clients.
+        </PageHeader>
 
         {/* Template and Customer sections (content remains the same) */}
         {/* ... (Your existing Templates Section) ... */}

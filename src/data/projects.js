@@ -1,0 +1,118 @@
+/**
+ * Project data for the Projects section.
+ *
+ * Empty strings / empty arrays are intentional placeholders: the UI hides a
+ * link or falls back to a generated preview until you fill them in.
+ */
+
+export const featuredProject = {
+  id: "brickology",
+  title: "Brickology",
+  featured: true,
+  // Orbit map look: which planet design to use and its glow colour
+  planet: "brick",
+  accent: "#FFB000",
+  tagline: "Know what your LEGO collection is worth.",
+  blurb: "A full-stack app for cataloguing and valuing a LEGO collection.",
+  summary:
+    "A full-stack web app for inventorying a LEGO collection — sets, minifigures and parts — scanning pieces, and valuing everything against live and historical market prices.",
+  stack: ["Next.js App Router", "TypeScript", "Supabase", "PostgreSQL"],
+
+  // TODO(Aaron): drop in real links when ready. Empty = button hidden.
+  liveUrl: "",
+  repoUrl: "",
+
+  /**
+   * Each view is one "inspection" tab in the featured preview.
+   * Add a screenshot path (e.g. "/projects/brickology/collection.png") to
+   * replace the generated stud-grid placeholder for that tab.
+   */
+  views: [
+    {
+      id: "collection",
+      label: "Collection",
+      screenshot: "",
+      heading: "Sets, minifigures and parts in one inventory",
+      body: "Track sets, minifigures and parts in one place, with a detail page for every set.",
+    },
+    {
+      id: "valuation",
+      label: "Valuation",
+      screenshot: "",
+      heading: "Collection value from market data",
+      body: "Prices land in catalog_prices with snapshots kept in price_history, so the app can show current value and how it moved over time.",
+    },
+    {
+      id: "scanning",
+      label: "Scanning",
+      screenshot: "",
+      heading: "Identify a part from a photo",
+      body: "Brickognize image recognition identifies loose pieces so they can be added without typing part numbers.",
+    },
+    {
+      id: "integrations",
+      label: "Integrations",
+      screenshot: "",
+      heading: "Three catalog APIs, kept within budget",
+      body: "BrickLink, Brickset and Brickognize calls go through daily budgets and rate limits, so syncing never exhausts an API quota.",
+    },
+    {
+      id: "demo",
+      label: "Demo mode",
+      screenshot: "",
+      heading: "Try it without an account",
+      body: "A demo mode loads a sample collection so visitors can explore valuation and set pages without signing up.",
+    },
+  ],
+
+  engineering: [
+    "Server Components with cacheComponents and <Suspense> boundaries stream slow price lookups without blocking the page.",
+    "Hydration-safe markup, so server-rendered HTML and the client always agree.",
+    "Supabase (PostgreSQL) for collection data, catalog prices and price history.",
+  ],
+};
+
+export const projects = [
+  {
+    id: 1,
+    title: "Cherry On Top",
+    planet: "cake",
+    accent: "#FF6FA3",
+    blurb: "A tower defense game in Unity where toppings defend against cherries.",
+    description:
+      "Cherry On Top was a semester-long team project focused on designing and implementing a tower defense game using Unity with C#. The game features cherries (enemy mobs) that traverse a fixed track, requiring players to strategically place and upgrade toppings (towers) to prevent the cherries from reaching the end. Within a 12+ person team, I was a Topping Developer, responsible for adding a targeting system to the towers for enemy tracking and detection, as well as implementing a buff system to enhance tower attributes and add a strategic layer to gameplay. I also contributed to the design and balancing of various toppings, ensuring each had unique abilities and upgrade paths to provide diverse tactical options for players.",
+    image: "/projects/CherryOnTopHomePic.png",
+    tags: ["Unity", "C#", "Game Dev"],
+    demoLink: "",
+    githubUrl: "https://github.com/OwenOneHundred/CherryOnTop",
+  },
+  {
+    id: 2,
+    title: "Android Ride-Share App",
+    planet: "route",
+    accent: "#8B6CFF",
+    blurb: "An Android app for posting and requesting rides, with points and dual confirmation.",
+    description:
+      "Ride-Share was an Android application enabling users to post and request rides, featuring a point-based reward system and a dual confirmation mechanism for ride verification. Collaborated in a three-person development team, managing data persistence through SQLite and implementing core user stories including trip validation, profile creation, and transaction tracking. Optimized ride listings to display only active trips, improving UI clarity and reducing on-screen clutter by 33%, while ensuring secure and reliable backend communication between passengers and drivers.",
+    image: "/projects/RideShareHomePic.png",
+    tags: ["Java", "Android Studio", "Firebase", "Mobile Dev"],
+    demoLink: "",
+    githubUrl: "/private-repo",
+  },
+  {
+    id: 3,
+    title: "Portfolio Website",
+    planet: "wire",
+    accent: "#4FA8FF",
+    blurb: "This site: React, Tailwind CSS and Framer Motion.",
+    description:
+      "AnigmaDev is a responsive portfolio website to showcase personal projects, technical skills, and professional experience. Built using ReactJS with Tailwind CSS for modular design and Framer Motion for interactive animations. Implemented a dark/light mode toggle, dynamic navigation bar, and smooth page transitions for an intuitive user experience. Deployed on Vercel with optimized loading performance and accessibility standards, the site serves as a central hub for my work, integrating GitHub repositories, project demos, and a downloadable resume. The website is currently in development.",
+    image: "/projects/AnigmaWebHomePic.png",
+    tags: ["ReactJS", "TailwindCSS", "Web Dev"],
+    demoLink: "",
+    githubUrl: "https://github.com/aarondvc/AnigmaWeb",
+  },
+];
+
+/** Every project, in the order planets appear from the star outward. */
+export const allProjects = [featuredProject, ...projects];
