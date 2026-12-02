@@ -1,5 +1,6 @@
 import { useLayoutEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
+import { useFrame } from "@react-three/fiber";
 import { LEGO, planetTexture } from "./textures";
 
 /*
@@ -7,12 +8,20 @@ import { LEGO, planetTexture } from "./textures";
  * with radius `r`; the scene positions and spins them.
  */
 
-const Surface = ({ kind, r, roughness = 0.65, metalness = 0.05 }) => {
+const Surface = ({ kind, r, roughness = 0.65, metalness = 0.05, glow = 0 }) => {
   const map = useMemo(() => planetTexture(kind), [kind]);
   return (
     <mesh castShadow receiveShadow>
       <sphereGeometry args={[r, 64, 48]} />
-      <meshStandardMaterial map={map} roughness={roughness} metalness={metalness} />
+      <meshStandardMaterial
+        map={map}
+        roughness={roughness}
+        metalness={metalness}
+        // a little self-illumination keeps the colours readable on the night side
+        emissive={glow ? "#ffffff" : "#000000"}
+        emissiveMap={glow ? map : null}
+        emissiveIntensity={glow}
+      />
     </mesh>
   );
 };
@@ -139,7 +148,115 @@ const WireBody = ({ r }) => (
   </group>
 );
 
-const BODIES = { brick: BrickBody, cake: CakeBody, route: RouteBody, wire: WireBody };
+/* ---- Goods Unite Us: money flowing from corporations to politicians ---- */
+
+const UP_AXIS = new THREE.Vector3(0, 1, 0);
+const dir = (x, y, z) => new THREE.Vector3(x, y, z).normalize();
+
+// where things stand on the surface (unit normals)
+const CORPS = [dir(0.9, 0.35, 0.2), dir(0.3, 0.6, 0.75), dir(-0.2, 0.85, 0.45), dir(0.55, -0.1, 0.85), dir(0.95, 0.1, -0.35)];
+const CAPITOLS = [dir(-0.55, 0.55, -0.6), dir(-0.85, 0.2, 0.45), dir(0.1, 0.7, -0.7)];
+// which corporation funds which politician
+const FLOWS = [[0, 0], [0, 2], [1, 1], [2, 0], [2, 2], [3, 1], [4, 2], [4, 0]];
+
+const standOn = (n, r, lift) => ({
+  position: n.clone().multiplyScalar(r + lift).toArray(),
+  quaternion: new THREE.Quaternion().setFromUnitVectors(UP_AXIS, n),
+});
+
+const Tower = ({ n, r, h }) => {
+  const { position, quaternion } = standOn(n, r, (r * h) / 2);
+  return (
+    <group position={position} quaternion={quaternion}>
+      <mesh>
+        <boxGeometry args={[r * 0.1, r * h, r * 0.1]} />
+        <meshStandardMaterial color="#F5F8FF" roughness={0.3} metalness={0.2} />
+      </mesh>
+      {/* lit top floor */}
+      <mesh position={[0, (r * h) / 2 + r * 0.008, 0]}>
+        <boxGeometry args={[r * 0.105, r * 0.016, r * 0.105]} />
+        <meshBasicMaterial color={[0.6, 1.2, 2.6]} toneMapped={false} />
+      </mesh>
+    </group>
+  );
+};
+
+const Capitol = ({ n, r }) => {
+  const { position, quaternion } = standOn(n, r, 0);
+  return (
+    <group position={position} quaternion={quaternion}>
+      <mesh position={[0, r * 0.03, 0]}>
+        <cylinderGeometry args={[r * 0.11, r * 0.12, r * 0.06, 24]} />
+        <meshStandardMaterial color="#FFFFFF" roughness={0.5} />
+      </mesh>
+      <mesh position={[0, r * 0.06, 0]}>
+        <sphereGeometry args={[r * 0.08, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2]} />
+        <meshStandardMaterial color="#FFFFFF" roughness={0.35} />
+      </mesh>
+      <mesh position={[0, r * 0.16, 0]}>
+        <cylinderGeometry args={[r * 0.008, r * 0.008, r * 0.05, 8]} />
+        <meshBasicMaterial color={[0.6, 1.2, 2.6]} toneMapped={false} />
+      </mesh>
+    </group>
+  );
+};
+
+const FlowBody = ({ r }) => {
+  const curves = useMemo(
+    () =>
+      FLOWS.map(([c, p]) => {
+        const a = CORPS[c].clone().multiplyScalar(r * 1.02);
+        const b = CAPITOLS[p].clone().multiplyScalar(r * 1.02);
+        const lift = 1.25 + a.angleTo(b) * 0.25;
+        const mid = CORPS[c].clone().add(CAPITOLS[p]).normalize().multiplyScalar(r * lift);
+        return new THREE.QuadraticBezierCurve3(a, mid, b);
+      }),
+    [r]
+  );
+  const pulses = useRef([]);
+
+  // money moving along each arc, corporation → politician
+  useFrame((state) => {
+    const t = state.clock.elapsedTime;
+    pulses.current.forEach((m, i) => {
+      if (!m) return;
+      const curve = curves[Math.floor(i / 2)];
+      const u = (t * 0.22 + (i % 2) * 0.5 + i * 0.13) % 1;
+      curve.getPoint(u, m.position);
+      m.scale.setScalar(0.6 + Math.sin(u * Math.PI) * 0.6);
+    });
+  });
+
+  return (
+    <group>
+      <Surface kind="flow" r={r} roughness={0.5} glow={0.25} />
+      {CORPS.map((n, i) => (
+        <Tower key={`t${i}`} n={n} r={r} h={0.2 + (i % 3) * 0.07} />
+      ))}
+      {CAPITOLS.map((n, i) => (
+        <Capitol key={`c${i}`} n={n} r={r} />
+      ))}
+      {curves.map((curve, i) => (
+        <mesh key={`a${i}`}>
+          <tubeGeometry args={[curve, 48, r * 0.01, 6, false]} />
+          <meshBasicMaterial color={[0.35, 0.75, 2]} toneMapped={false} transparent opacity={0.85} />
+        </mesh>
+      ))}
+      {curves.flatMap((_, i) =>
+        [0, 1].map((k) => (
+          <mesh key={`p${i}-${k}`} ref={(m) => {
+              pulses.current[i * 2 + k] = m;
+            }}>
+            <sphereGeometry args={[r * 0.03, 12, 8]} />
+            <meshBasicMaterial color={[1.6, 2.2, 3.2]} toneMapped={false} />
+          </mesh>
+        ))
+      )}
+    </group>
+  );
+};
+
+const BODIES = { brick: BrickBody, cake: CakeBody, route: RouteBody, wire: WireBody, flow: FlowBody };
 
 export const PlanetBody = ({ kind, r }) => {
   const Body = BODIES[kind] ?? WireBody;

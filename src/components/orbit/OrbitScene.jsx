@@ -12,9 +12,10 @@ import { PlanetBody } from "./PlanetBodies";
  */
 const ORBITS = [
   { radius: 4.5, size: 1.15, period: 70, start: 0.9, tilt: 1.15 },
-  { radius: 6.8, size: 0.82, period: 95, start: 2.8, tilt: -0.2 },
-  { radius: 8.9, size: 0.74, period: 125, start: 4.4, tilt: 0.15 },
-  { radius: 11, size: 0.68, period: 160, start: 5.7, tilt: 0.4 },
+  { radius: 6.6, size: 0.9, period: 90, start: 2.2, tilt: 0.25 },
+  { radius: 8.5, size: 0.8, period: 115, start: 3.6, tilt: -0.2 },
+  { radius: 10.3, size: 0.74, period: 140, start: 4.9, tilt: 0.15 },
+  { radius: 12.1, size: 0.68, period: 170, start: 5.9, tilt: 0.4 },
 ];
 
 const UP = new THREE.Vector3(0, 1, 0);
@@ -178,7 +179,7 @@ const CameraRig = ({ mode, selectedId, getPlanet, controls, onLanded, onReturned
     const dist = Math.min(Math.max(21, fitDist * 0.92), 70);
     if (aspect < 0.8) {
       // portrait: look down from higher up so the orbits fill the height
-      camera.position.setFromSphericalCoords(dist * 0.78, 0.6, 0);
+      camera.position.setFromSphericalCoords(dist * 0.9, 0.6, 0);
     } else {
       camera.position.setLength(dist);
     }
@@ -414,12 +415,12 @@ export const OrbitScene = ({
           >
             {p.title}
           </div>
-          {p.featured && (
+          {(p.featured || p.badge) && (
             <span
               className="mt-1 inline-block rounded-full px-2 py-0.5 text-[10px] font-semibold text-[hsl(231_63%_8%)]"
               style={{ background: p.accent }}
             >
-              Newest
+              {p.featured ? "Newest" : p.badge}
             </span>
           )}
         </div>
