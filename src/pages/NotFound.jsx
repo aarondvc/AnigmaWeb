@@ -1,21 +1,16 @@
-import { SkyBackground } from "../components/SkyBackground";
-import { ThemeToggle } from "../components/ThemeToggle";
+import { Link } from "react-router-dom";
 
-export const NotFound = () => {
-  return (
-    <section className="h-screen flex flex-col items-center justify-center text-center relative">
-      <SkyBackground />
-      <div className="absolute top-6 right-6">
-        <ThemeToggle />
-      </div>
-
-      <h1 className="text-4xl font-bold mb-4">🚫 404 Not Found</h1>
-      <p className="text-muted-foreground mb-6">
-        Sorry, this page is not available.
-      </p>
-      <a href="/#hero" className="cosmic-button">
-        Home
-      </a>
-    </section>
-  );
-};
+export const NotFound = () => (
+  <section className="container mx-auto flex min-h-[100svh] max-w-3xl flex-col items-start justify-center px-5 text-left">
+    <p className="font-display text-sm font-semibold text-primary">404</p>
+    <h1 className="mt-2 text-[clamp(2.5rem,7vw,5rem)] font-extrabold leading-[0.95] tracking-[-0.04em]">
+      This page drifted out of orbit
+    </h1>
+    <p className="mt-4 text-lg text-muted-foreground">
+      The address may be mistyped, or the page may have moved.
+    </p>
+    <Link to="/" className="cosmic-button mt-8">
+      Back to the projects
+    </Link>
+  </section>
+);
