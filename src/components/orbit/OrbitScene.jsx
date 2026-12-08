@@ -140,23 +140,28 @@ const CameraRig = ({ mode, selectedId, getPlanet, controls, onLanded, onReturned
     []
   );
 
+  // how far from the star the camera belongs in orbit, for this screen size
+  const homeDist = useRef(21);
+
   // pull the camera back on tall/narrow screens so the whole system fits
   useEffect(() => {
-    if (mode !== "orbit") return;
     const aspect = size.width / size.height;
     // fit the outermost orbit (plus label room) inside the horizontal field of view
     const halfWidth = ORBITS[ORBITS.length - 1].radius + 1.2;
     const fitDist = halfWidth / (Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * aspect);
     const dist = Math.min(Math.max(21, fitDist * 0.92), 70);
-    if (aspect < 0.8) {
-      // portrait: look down from higher up so the orbits fill the height
-      camera.position.setFromSphericalCoords(dist * 0.9, 0.6, 0);
-    } else {
-      camera.position.setLength(dist);
-    }
+    homeDist.current = aspect < 0.8 ? dist * 0.9 : dist;
     if (scene.fog) {
       scene.fog.near = dist + 6;
       scene.fog.far = dist + 45;
+    }
+    // resized while at a planet: the flight back uses the new distance
+    if (mode !== "orbit") return;
+    if (aspect < 0.8) {
+      // portrait: look down from higher up so the orbits fill the height
+      camera.position.setFromSphericalCoords(homeDist.current, 0.6, 0);
+    } else {
+      camera.position.setLength(homeDist.current);
     }
     controls.current?.update();
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -183,21 +188,24 @@ const CameraRig = ({ mode, selectedId, getPlanet, controls, onLanded, onReturned
   // distance left to fly when leaving started, so we can hand back early
   const leaveFrom = useRef(0);
   const landFrom = useRef(0);
-  // after an early hand-back, the orbit pivot eases onto the star from here
-  const settling = useRef(null);
+  // after an early hand-back, the camera still has a few percent left to ease
+  const settling = useRef(false);
 
   useEffect(() => {
     reported.current = false;
     if (mode === "landing" && controls.current) {
-      settling.current = null;
+      settling.current = false;
       landFrom.current = 0; // measured on the first landing frame
+      // Save the direction we're viewing from, not the exact spot: if the last
+      // return hasn't finished settling, its leftover error would add up.
       saved.current = {
-        pos: camera.position.clone(),
-        target: controls.current.target.clone(),
+        pos: camera.position.clone().sub(controls.current.target).setLength(homeDist.current),
+        target: new THREE.Vector3(), // the star
       };
       look.current.copy(controls.current.target);
     }
     if (mode === "leaving" && saved.current) {
+      saved.current.pos.setLength(homeDist.current);
       leaveFrom.current = camera.position.distanceTo(saved.current.pos);
     }
   }, [mode, camera, controls]);
@@ -206,14 +214,21 @@ const CameraRig = ({ mode, selectedId, getPlanet, controls, onLanded, onReturned
     const k = reduce ? 1 : 1 - Math.exp(-Math.min(dt, 0.05) * 2.8);
 
     if (mode === "orbit") {
-      // finish the last few percent of the return by sliding the pivot
-      // (OrbitControls already owns the camera, so it just follows)
+      // finish the last few percent of the return: ease the pivot onto the star
+      // and the camera out to its home distance, while dragging already works
       if (settling.current && controls.current) {
-        controls.current.target.lerp(settling.current, k);
-        if (controls.current.target.distanceTo(settling.current) < 0.01) {
-          controls.current.target.copy(settling.current);
-          settling.current = null;
+        const { target } = controls.current;
+        tmp.pos.copy(camera.position).sub(target);
+        const dist = THREE.MathUtils.lerp(tmp.pos.length(), homeDist.current, k);
+        target.multiplyScalar(1 - k);
+        if (target.length() < 0.005 && Math.abs(dist - homeDist.current) < 0.005) {
+          target.set(0, 0, 0);
+          tmp.pos.setLength(homeDist.current);
+          settling.current = false;
+        } else {
+          tmp.pos.setLength(dist);
         }
+        camera.position.copy(target).add(tmp.pos);
       }
       return;
     }
@@ -253,7 +268,7 @@ const CameraRig = ({ mode, selectedId, getPlanet, controls, onLanded, onReturned
       reported.current = true;
       if (controls.current) {
         controls.current.target.copy(look.current);
-        settling.current = saved.current.target.clone();
+        settling.current = true;
       }
       onReturned();
     }
