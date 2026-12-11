@@ -200,7 +200,85 @@ const flow = () => {
   return toTexture(c);
 };
 
-const painters = { brick, cake, route, wire, flow };
+/**
+ * Silicon world for the HP role: a dark blue circuit board with glowing
+ * traces, solder pads and a few small components.
+ */
+const chip = () => {
+  const [c, g] = makeCanvas();
+  const rand = seeded(2020);
+  const grd = g.createLinearGradient(0, 0, 0, H);
+  grd.addColorStop(0, "#0A2A5C");
+  grd.addColorStop(0.5, "#0B3D7A");
+  grd.addColorStop(1, "#061A3A");
+  g.fillStyle = grd;
+  g.fillRect(0, 0, W, H);
+
+  // faint grid of the board
+  g.strokeStyle = "rgba(0, 150, 214, 0.12)";
+  g.lineWidth = 1;
+  for (let x = 0; x < W; x += 32) {
+    g.beginPath();
+    g.moveTo(x, 0);
+    g.lineTo(x, H);
+    g.stroke();
+  }
+  for (let y = 0; y < H; y += 32) {
+    g.beginPath();
+    g.moveTo(0, y);
+    g.lineTo(W, y);
+    g.stroke();
+  }
+
+  // traces: horizontal runs with 45° jogs, ending in solder pads
+  const snap = (v) => Math.round(v / 16) * 16;
+  for (let i = 0; i < 70; i++) {
+    let x = snap(rand() * W);
+    let y = snap(H * 0.08 + rand() * H * 0.84);
+    const pts = [[x, y]];
+    for (let s = 0; s < 3 + Math.floor(rand() * 3); s++) {
+      const len = 32 + snap(rand() * 120);
+      if (rand() < 0.5) {
+        x += len;
+      } else {
+        const d = (rand() < 0.5 ? -1 : 1) * 16 * (1 + Math.floor(rand() * 3));
+        x += Math.abs(d);
+        y = Math.min(H * 0.92, Math.max(H * 0.08, y + d));
+      }
+      pts.push([x, y]);
+    }
+    const bright = rand() < 0.25;
+    for (const dx of [-W, 0]) {
+      g.strokeStyle = bright ? "rgba(120, 220, 255, 0.95)" : "rgba(0, 150, 214, 0.6)";
+      g.lineWidth = bright ? 3 : 2;
+      g.beginPath();
+      pts.forEach(([px, py], k) => (k ? g.lineTo(px + dx, py) : g.moveTo(px + dx, py)));
+      g.stroke();
+      g.fillStyle = bright ? "#B8ECFF" : "#3FB6E8";
+      for (const [px, py] of [pts[0], pts[pts.length - 1]]) {
+        g.beginPath();
+        g.arc(px + dx, py, bright ? 5 : 4, 0, Math.PI * 2);
+        g.fill();
+      }
+    }
+  }
+
+  // small surface-mount parts; a few in the warm red accent
+  for (let i = 0; i < 40; i++) {
+    const x = rand() * W;
+    const y = H * 0.12 + rand() * H * 0.76;
+    const w = 10 + rand() * 22;
+    const h = 6 + rand() * 10;
+    g.fillStyle = rand() < 0.2 ? "#E03A3E" : "#14213D";
+    g.fillRect(x, y, w, h);
+    g.fillStyle = "#C9D6E8";
+    g.fillRect(x - 2, y, 3, h);
+    g.fillRect(x + w - 1, y, 3, h);
+  }
+  return toTexture(c);
+};
+
+const painters = { brick, cake, route, wire, flow, chip };
 const cache = new Map();
 
 export const planetTexture = (kind) => {

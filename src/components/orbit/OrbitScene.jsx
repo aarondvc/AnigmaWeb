@@ -13,10 +13,11 @@ import { Sun } from "./Sun";
  */
 const ORBITS = [
   { radius: 4.5, size: 1.15, period: 70, start: 0.9, tilt: 1.15 },
-  { radius: 6.6, size: 0.9, period: 90, start: 2.2, tilt: 0.25 },
-  { radius: 8.5, size: 0.8, period: 115, start: 3.6, tilt: -0.2 },
-  { radius: 10.3, size: 0.74, period: 140, start: 4.9, tilt: 0.15 },
-  { radius: 12.1, size: 0.68, period: 170, start: 5.9, tilt: 0.4 },
+  { radius: 6.3, size: 0.9, period: 85, start: 2.0, tilt: -0.3 },
+  { radius: 7.9, size: 0.86, period: 100, start: 3.2, tilt: 0.25 },
+  { radius: 9.5, size: 0.78, period: 120, start: 4.3, tilt: -0.2 },
+  { radius: 11.0, size: 0.72, period: 145, start: 5.3, tilt: 0.15 },
+  { radius: 12.5, size: 0.66, period: 175, start: 6.1, tilt: 0.4 },
 ];
 
 const UP = new THREE.Vector3(0, 1, 0);

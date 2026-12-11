@@ -256,7 +256,87 @@ const FlowBody = ({ r }) => {
   );
 };
 
-const BODIES = { brick: BrickBody, cake: CakeBody, route: RouteBody, wire: WireBody, flow: FlowBody };
+/* ---- HP Sales: a circuit-board world with a processor and a laptop ---- */
+
+const CHIP_AT = dir(0.15, 0.95, 0.25);
+const LAPTOP_AT = dir(0.75, 0.3, 0.6);
+
+const ChipBody = ({ r }) => {
+  const core = useRef(null);
+  const chip = standOn(CHIP_AT, r, r * 0.02);
+  const laptop = standOn(LAPTOP_AT, r, 0);
+  const pins = useMemo(() => {
+    const out = [];
+    const n = 5;
+    for (let i = 0; i < n; i++) {
+      const t = ((i + 0.5) / n - 0.5) * r * 0.42;
+      out.push([t, r * 0.25], [t, -r * 0.25], [r * 0.25, t], [-r * 0.25, t]);
+    }
+    return out;
+  }, [r]);
+
+  // the processor's core breathes, like it is working
+  useFrame((state) => {
+    if (!core.current) return;
+    const k = 0.75 + Math.sin(state.clock.elapsedTime * 2) * 0.25;
+    core.current.color.setRGB(2.4 * k, 0.5 * k, 0.55 * k);
+  });
+
+  return (
+    <group>
+      <Surface kind="chip" r={r} roughness={0.45} metalness={0.25} glow={0.3} />
+
+      {/* processor package with pins on all four sides */}
+      <group position={chip.position} quaternion={chip.quaternion}>
+        <mesh position={[0, r * 0.03, 0]} castShadow>
+          <boxGeometry args={[r * 0.48, r * 0.06, r * 0.48]} />
+          <meshStandardMaterial color="#1B2333" roughness={0.4} metalness={0.4} />
+        </mesh>
+        <mesh position={[0, r * 0.07, 0]}>
+          <boxGeometry args={[r * 0.3, r * 0.03, r * 0.3]} />
+          <meshStandardMaterial color="#C9D3E0" roughness={0.25} metalness={0.9} />
+        </mesh>
+        <mesh position={[0, r * 0.09, 0]}>
+          <boxGeometry args={[r * 0.14, r * 0.012, r * 0.14]} />
+          <meshBasicMaterial ref={core} color={[2.4, 0.5, 0.55]} toneMapped={false} />
+        </mesh>
+        {pins.map(([x, z], i) => (
+          <mesh key={i} position={[x, r * 0.015, z]}>
+            <boxGeometry args={[r * 0.035, r * 0.03, r * 0.035]} />
+            <meshStandardMaterial color="#E8C26A" roughness={0.3} metalness={0.9} />
+          </mesh>
+        ))}
+      </group>
+
+      {/* an open laptop: base and a lit screen tilted back */}
+      <group position={laptop.position} quaternion={laptop.quaternion}>
+        <mesh position={[0, r * 0.012, 0]} castShadow>
+          <boxGeometry args={[r * 0.34, r * 0.024, r * 0.22]} />
+          <meshStandardMaterial color="#D9DEE6" roughness={0.3} metalness={0.7} />
+        </mesh>
+        <group position={[0, r * 0.024, -r * 0.11]} rotation={[-0.3, 0, 0]}>
+          <mesh position={[0, r * 0.11, 0]} castShadow>
+            <boxGeometry args={[r * 0.34, r * 0.22, r * 0.015]} />
+            <meshStandardMaterial color="#D9DEE6" roughness={0.3} metalness={0.7} />
+          </mesh>
+          <mesh position={[0, r * 0.11, r * 0.009]}>
+            <planeGeometry args={[r * 0.3, r * 0.18]} />
+            <meshBasicMaterial color={[0.3, 1.1, 2.2]} toneMapped={false} />
+          </mesh>
+        </group>
+      </group>
+    </group>
+  );
+};
+
+const BODIES = {
+  brick: BrickBody,
+  cake: CakeBody,
+  route: RouteBody,
+  wire: WireBody,
+  flow: FlowBody,
+  chip: ChipBody,
+};
 
 export const PlanetBody = ({ kind, r }) => {
   const Body = BODIES[kind] ?? WireBody;

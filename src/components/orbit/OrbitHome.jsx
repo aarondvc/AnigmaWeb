@@ -240,7 +240,7 @@ export const OrbitHome = () => {
                   <p className="mt-4 flex max-w-xl flex-wrap gap-x-5 gap-y-1 text-lg text-foreground/85 sm:text-xl">
                     <span className="font-semibold text-foreground">{selected.role}</span>
                     <span>{selected.dates}</span>
-                    <span>{selected.location}</span>
+                    {selected.location && <span>{selected.location}</span>}
                   </p>
                 ) : (
                   <p className="mt-4 max-w-xl text-lg text-foreground/85 sm:text-xl">

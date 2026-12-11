@@ -270,7 +270,59 @@ const FlowPlanet = ({ id }) => (
   </>
 );
 
+/* ---- HP Sales: a circuit-board planet with a processor on top ---- */
+
+const TRACES = [
+  "M18 46 H40 L46 52 H62",
+  "M22 70 H36 L42 64 H58",
+  "M64 78 H80 L86 72 H104",
+  "M70 56 H88 L94 50 H106",
+  "M30 88 H50 L56 94 H74",
+  "M60 34 V44",
+];
+
+const ChipPlanet = ({ id }) => (
+  <>
+    <defs>
+      <Clip id={id} />
+      <linearGradient id={`${id}-board`} x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stopColor="#0B4A8F" />
+        <stop offset="1" stopColor="#061A3A" />
+      </linearGradient>
+    </defs>
+    <circle cx={C} cy={C} r={PLANET_R} fill={`url(#${id}-board)`} />
+    <g clipPath={`url(#${id}-clip)`} fill="none" strokeLinecap="round" strokeLinejoin="round">
+      {TRACES.map((d, i) => (
+        <path key={d} d={d} stroke={i % 3 ? "#0096D6" : "#8FDDFF"} strokeWidth="1.4" />
+      ))}
+      <g fill="#8FDDFF" stroke="none">
+        {[[18, 46], [62, 52], [22, 70], [58, 64], [104, 72], [106, 50], [30, 88], [74, 94]].map(([x, y]) => (
+          <circle key={`${x}-${y}`} cx={x} cy={y} r="1.8" />
+        ))}
+      </g>
+      <rect x="80" y="84" width="7" height="4" fill="#E03A3E" />
+      <rect x="40" y="76" width="6" height="3.5" fill="#14213D" />
+    </g>
+    <Shading id={id} />
+    {/* processor standing on the surface */}
+    <g transform="translate(60 22)">
+      {[-9, -4.5, 0, 4.5, 9].map((x) => (
+        <g key={x} fill="#E8C26A">
+          <rect x={x - 1} y="-15" width="2" height="4" />
+          <rect x={x - 1} y="11" width="2" height="4" />
+          <rect x="-15" y={x - 1} width="4" height="2" />
+          <rect x="11" y={x - 1} width="4" height="2" />
+        </g>
+      ))}
+      <rect x="-12" y="-12" width="24" height="24" rx="2.5" fill="#1B2333" stroke="#00000066" strokeWidth="0.6" />
+      <rect x="-7.5" y="-7.5" width="15" height="15" rx="1.5" fill="#C9D3E0" />
+      <rect x="-3.5" y="-3.5" width="7" height="7" rx="1" fill="#E03A3E" />
+    </g>
+  </>
+);
+
 const PLANETS = {
+  chip: ChipPlanet,
   flow: FlowPlanet,
   brick: BrickPlanet,
   cake: CakePlanet,
